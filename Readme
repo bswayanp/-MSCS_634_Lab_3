@@ -1,0 +1,55 @@
+# MSCS 634 – Lab 3: K-Means and K-Medoids Clustering
+
+## Purpose
+
+This lab explores unsupervised clustering techniques applied to the **Wine Dataset** from scikit-learn. The goal is to implement and compare two clustering algorithms — **K-Means** and **K-Medoids** — by training each with k=3 clusters (matching the dataset's three wine cultivar classes), evaluating their quality using the Silhouette Score and Adjusted Rand Index (ARI), and visualizing the cluster structures using PCA-reduced 2D projections.
+
+---
+
+## Key Insights from Clustering Results
+
+### Metric Summary
+
+| Algorithm | Silhouette Score | Adjusted Rand Index (ARI) |
+|-----------|:-:|:-:|
+| K-Means   | 0.2849 | 0.8975 |
+| K-Medoids | 0.2660 | 0.7263 |
+
+### Observations
+
+1. **K-Means outperformed K-Medoids on both metrics.** The ARI gap (0.8975 vs 0.7263) is especially notable — K-Means recovered the true wine cultivar groupings much more accurately.
+
+2. **Both algorithms produced low-to-moderate Silhouette Scores (~0.27–0.28).** This is expected for a 13-feature dataset projected onto 2 PCA components; the clusters are real but partially overlapping in the original feature space.
+
+3. **Cluster boundary behavior differed.** In the PCA visualization, K-Means centroids (arithmetic means) floated to optimal midpoints between clusters, while K-Medoids medoids were anchored to actual data points. This constraint caused slightly more boundary misassignments for K-Medoids.
+
+4. **K-Means is better suited for this dataset** because the Wine data is clean, standardized, and has roughly convex (spherical) clusters — exactly the conditions where K-Means excels.
+
+5. **K-Medoids would be preferred** in scenarios involving outliers, non-Euclidean distances, or datasets where cluster centers must be real, interpretable observations.
+
+---
+
+## Files in This Repository
+
+| File | Description |
+|------|-------------|
+| `MSCS_634_Lab_3.ipynb` | Jupyter Notebook with full implementation, metrics, plots, and analysis |
+| `README.md` | This file — summary of lab purpose, results, and reflections |
+
+---
+
+## Challenges and Decisions
+
+- **Library compatibility:** `scikit-learn-extra` (which provides `KMedoids`) requires NumPy < 2.0. A version pin was needed to resolve a compiled Cython extension incompatibility with NumPy 2.x.
+
+- **Visualization choice:** Since the Wine dataset has 13 features, PCA with 2 components was used to project the data for visualization. The two principal components explain approximately 55% of total variance — sufficient to show overall cluster separation.
+
+- **Metric interpretation:** Both algorithms showed modest Silhouette Scores. Rather than indicating poor performance, this reflects the inherent overlap of some wine features. The high ARI for K-Means confirms it captures the underlying class structure well despite this overlap.
+
+- **Centroid vs. Medoid visualization:** K-Means centroids were transformed into PCA space after fitting. K-Medoids medoids were accessed via `kmedoids.medoid_indices_` to retrieve the actual data points before PCA transformation.
+
+---
+
+## Environment
+
+- Python 3.12 | scikit-learn | scikit-learn-extra | numpy<2.0 | matplotlib | pandas
